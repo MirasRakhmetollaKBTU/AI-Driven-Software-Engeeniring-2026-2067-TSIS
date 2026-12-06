@@ -1,0 +1,96 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "analytics": false
+  },
+  "projects": {
+    "personal-research-journey": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/personal-research-journey",
+            "index": "src/index.html",
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "*.ttf",
+                "input": "public/assets/fonts",
+                "output": "assets/fonts"
+              },
+              {
+                "glob": "*-OFL.txt",
+                "input": "public/assets/fonts",
+                "output": "assets/fonts"
+              },
+              {
+                "glob": "portrait.webp",
+                "input": "public/assets/portfolio",
+                "output": "assets/portfolio"
+              },
+              {
+                "glob": "school.webp",
+                "input": "public/assets/portfolio",
+                "output": "assets/portfolio"
+              },
+              {
+                "glob": "university.webp",
+                "input": "public/assets/portfolio",
+                "output": "assets/portfolio"
+              }
+            ],
+            "styles": [
+              "src/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "350kB",
+                  "maximumError": "650kB"
+                }
+              ]
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            },
+            "review": {
+              "outputPath": "dist/personal-research-journey-review",
+              "optimization": false
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "development": {
+              "buildTarget": "personal-research-journey:build:development"
+            },
+            "review": {
+              "buildTarget": "personal-research-journey:build:review"
+            }
+          },
+          "defaultConfiguration": "review"
+        }
+      }
+    }
+  }
+}

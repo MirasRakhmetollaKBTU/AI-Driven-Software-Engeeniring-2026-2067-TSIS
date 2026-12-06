@@ -1,0 +1,16 @@
+flowchart TD
+    Host["Static Angular build on HTTPS candidate"] --> Panel
+    subgraph Browser["Visitor device · untrusted client"]
+      Panel["Angular radio and power state"] --> Controls["Dials, switches, keys and reading mode"]
+      Controls --> Screens["Portrait placeholder, menu and text CRTs"]
+      Panel --> Locale["kk / ru / en service and tab locale"]
+      Locale --> Clock["Four device-local time digits"]
+      Controls --> Effects["Optional Three.js cap and Web Audio"]
+      Screens --> Closed["Login and gallery unavailable"]
+    end
+    subgraph Future["Separate service · pending verification"]
+      Limit["Atomic account limiter"] --> Verify["Credential check and session rotation"]
+      Verify --> Guard["Session guard on each request"]
+      Guard --> Store["Private storage with direct access denied"]
+    end
+    Closed -. "Future integration only" .-> Limit

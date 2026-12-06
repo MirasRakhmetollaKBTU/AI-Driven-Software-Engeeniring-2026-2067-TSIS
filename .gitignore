@@ -1,0 +1,10 @@
+/.local/
+/docs/for private materials-photos-with-login/
+/.env*
+*.log
+/node_modules/
+/dist/
+/.angular/
+
+# Pending public portrait clearance
+/public/assets/myportred.jpg

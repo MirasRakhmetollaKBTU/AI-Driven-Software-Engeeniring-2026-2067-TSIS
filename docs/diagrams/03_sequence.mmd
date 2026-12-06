@@ -1,0 +1,38 @@
+sequenceDiagram
+    actor V as Visitor
+    participant A as Angular panel
+    participant D as Device APIs
+    participant B as Future service
+    participant S as Protected store
+    A->>D: Read tab locale and local time
+    A-->>V: Clock and guide lit, main power off
+    V->>A: Flip middle switch
+    A->>D: Short click after gesture if sound enabled
+    A-->>V: Apply portrait and text switch positions
+    loop While operating
+        V->>A: Dial, menu or directional key
+        A-->>V: Update section, item or detail in place
+        opt Change language
+            A->>D: Store locale for this tab
+            A-->>V: Refresh labels and clock format
+        end
+    end
+    V->>A: Select private access
+    A-->>V: Localized unavailable message
+    V->>A: Turn off main power
+    A-->>V: Blank CRTs and retain switch positions in memory
+    opt Only after separate backend verification
+        V->>B: Login POST over HTTPS
+        B->>S: Atomic account limit before password check
+        alt Limited, invalid or unavailable
+            B-->>V: Safe denial
+        else Verified owner
+            B-->>V: Rotated secure session cookie
+            V->>B: Request gallery or image
+            B->>S: Validate session and allowlisted object
+            B-->>V: Authorized no-store response or denial
+            V->>B: Logout POST with CSRF token
+            B->>S: Invalidate session
+            B-->>V: Expire cookie
+        end
+    end

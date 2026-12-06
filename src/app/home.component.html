@@ -1,0 +1,128 @@
+@let t = copy();
+<main class="stage" [class.reading]="reading()">
+  <article class="radio" [class.on]="power()" [class.lit]="lit()" [style.--light]="0.76 + brightness() * 0.03" [attr.aria-label]="t.title">
+    <span class="handle handle-left"></span><span class="handle handle-right"></span>
+    <div class="identity-group">
+    <header class="plate brand"><h1>{{ t.name }}</h1><span>{{ t.title }}</span></header>
+    <div class="plate clock" role="timer" [attr.aria-label]="t.clock + ' ' + clock().label + ' ' + clock().period">
+      @for (digit of clock().digits; track $index) {
+        @if ($index === 2) { <span class="colon" aria-hidden="true">:</span> }
+        <span class="tube" aria-hidden="true"><b>{{ digit }}</b></span>
+      }
+      <div class="period" aria-hidden="true">
+        @for (p of ['AM','PM']; track p) { <span [class.glowing]="clock().period === p"><i></i>{{ p }}</span> }
+      </div>
+    </div>
+    </div>
+    <div class="plate utility">
+      <span class="speaker" aria-hidden="true"></span>
+      <div>
+        <button class="red" [attr.aria-pressed]="!audio.muted" (click)="audio.muted = !audio.muted; audio.play()">
+          {{ t.sound }} · {{ audio.muted ? t.off : t.live }}
+        </button>
+        @if (!phone()) {
+            <button class="red mode" (click)="setReading(!reading())">{{ reading() ? t.radioMode : t.readMode }}</button>
+        }
+      </div>
+    </div>
+    <div class="dial-group">
+    <div class="plate small-dials">
+      <prj-dial [label]="t.language" [value]="language()" [max]="2" [description]="languages[language()].label"
+          [readout]="locale.current().toUpperCase()" (changeValue)="changeLocale($event)" />
+      <prj-dial [label]="t.brightness" [value]="brightness()" [max]="10" [bounded]="true"
+          [description]="brightness() + ' / 10'" [readout]="brightness() + ' / 10'"
+          (changeValue)="brightness.set($event); audio.play()" />
+    </div>
+    <div class="plate tuning">
+      <prj-dial [label]="t.section" [large]="true" [value]="index()" [max]="channels.length - 1"
+          [description]="t[channel()]" [readout]="(index()+1) + ' / ' + channels.length"
+          [locked]="!lit()" (changeValue)="select($event)" />
+    </div>
+    </div>
+    <div class="plate picture bezel">
+      <div class="glass" [class.active]="power() && toggles()[0]">
+        @if (power() && toggles()[0]) { <prj-portrait [src]="media.portrait ?? null" [pending]="t.portraitPending" [alt]="t.portraitAlt" /> }
+      </div>
+    </div>
+    <section class="plate switches" [attr.aria-label]="t.switches">
+      @for (label of switches; track label; let i = $index) {
+        <button role="switch" [attr.aria-checked]="toggles()[i]" [attr.aria-label]="t[label]"
+            [class.master]="i === 1" [class.energized]="power() && toggles()[i]" (click)="toggle(i)">
+          <span class="socket" aria-hidden="true"><i></i></span><span class="red">{{ t[label] }}</span><i class="lamp"></i>
+        </button>
+      }
+    </section>
+    <div class="plate keys" [attr.aria-label]="t.navigation" role="group">
+      @for (key of buttons; track key; let i = $index) {
+        <button [disabled]="!lit()" (click)="navigate(i)" [attr.aria-label]="t[key]">
+          <span class="red">{{ t[key] }}</span><b aria-hidden="true">{{ ['◀','▶','↵','↶'][i] }}</b>
+        </button>
+      }
+    </div>
+    <div class="plate bezel selector">
+      <div class="glass" [class.active]="lit()">
+        @if (lit()) {
+          <h2>{{ t.section }}</h2>
+          <nav #menu [attr.aria-label]="t.menu">
+            @for (id of channels; track id; let i = $index) {
+              <button [attr.aria-current]="index() === i ? 'true' : null" (click)="select(i)">{{ t[id] }}</button>
+            }
+          </nav>
+        }
+      </div>
+    </div>
+    <section class="plate bezel output" [class.expanded]="lit() && detail() && channel() !== 'interests' && channel() !== 'journey'">
+      <div class="glass" [class.active]="lit()">
+        @if (lit()) {
+          <div #display class="display" tabindex="0" aria-live="polite" (keydown.escape)="navigate(3)"
+              (keydown.arrowleft)="navigate(0)" (keydown.arrowright)="navigate(1)"
+              (keydown.enter)="$event.target === display && navigate(2)">
+            @if (missing()) {
+              <h2>{{ t.missing }}</h2><button (click)="select(0)">{{ t.home }}</button>
+            } @else {
+              <h2>{{ channel() === 'about' ? t.name : t[channel()] }}</h2>
+              @switch (channel()) {
+                @case ('about') { <p>{{ t.intro }}</p><button class="begin" (click)="select(3)">{{ t.explore }} →</button> }
+                @case ('university') { <p>{{ t.universityText }}</p>@if (media.university; as photo) { <img class="campus-photo" [src]="photo" [alt]="t.university"> }<h3>{{ t.academicDirection }}</h3><p>{{ t.academicText }}</p><small>{{ t.review }}</small> }
+                @case ('school') { <p>{{ t.schoolText }}</p>@if (media.school; as photo) { <img class="campus-photo" [src]="photo" [alt]="t.school"> } }
+                @case ('skills') { <p>{{ technologies.join(' · ') }}</p><p>{{ t.skillsText }}</p> }
+                @case ('journey') {
+                  @if (detail()) {
+                    <h3>{{ term()[0] }} · {{ t[term()[1]] }} · {{ t[term()[2]] }}</h3>
+                    @for (course of term()[3]; track course) {
+                      <details><summary lang="en">{{ course }}</summary>{{ t[term()[2]] }} · {{ term()[0] }} · {{ t[term()[1]] }}</details>
+                    }
+                    <small>{{ t.courseNote }}</small>
+                  } @else {
+                    @for (row of courses; track $index) {
+                      <button [class.selected]="item() === $index" (click)="openItem($index)">{{ row[0] }} · {{ t[row[1]] }} · {{ t[row[2]] }}</button>
+                    }
+                  }
+                }
+                @case ('interests') {
+                  @if (detail()) { <h3>{{ t[interest()[0]] }}</h3><p>{{ t[interest()[1]] }}</p> }
+                  @else {
+                    @for (row of interests; track $index) { <button [class.selected]="item() === $index" (click)="openItem($index)">{{ t[row[0]] }}</button> }
+                  }
+                }
+                @case ('achievements') { <p>{{ t.award }}</p> }
+                @case ('creativeTitle') { <p>{{ t.creative }}</p> }
+                @case ('futureTitle') { <p>{{ t.future }}</p> }
+                @case ('contact') { <a [href]="github" target="_blank" rel="noopener noreferrer">{{ t.github }} ↗</a> }
+                @case ('privacy') { <p>{{ t.privacyText }}</p> }
+              }
+              @if (detail()) { <button class="exit" (click)="navigate(3)">↶ {{ t.back }}</button> }
+            }
+          </div>
+        }
+      </div>
+    </section>
+    <aside class="plate guide">
+      <h2 class="red">{{ t.guide }}</h2>
+      <p class="instruction" role="status">{{ !power() ? t.powerHint : !lit() ? t.screenHint : t.powerReady }}</p>
+      @for (hint of hints; track hint[0]; let i = $index) {
+        <div class="hint"><b aria-hidden="true">{{ ['◉','◒','⏻','↵'][i] }}</b><div><h3>{{ t[hint[0]] }}</h3>{{ t[hint[1]] }}</div></div>
+      }
+    </aside>
+  </article>
+</main>
